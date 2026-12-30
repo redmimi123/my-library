@@ -4,7 +4,7 @@
 <body oncontextmenu="return false"><h1>我的资料库</h1>
 <div id="gate"><p>输入密码查看资料</p><input id="pw" type="password" inputmode="numeric"><button class="go" onclick="enter()">进入</button><p id="err" style="color:red"></p></div>
 <ul id="list" style="display:none"></ul>
-<div id="viewer"><div id="bar"><span id="vname"></span><span><button onclick="turn(-1)">上一页</button> <span id="pageno"></span> <button onclick="turn(1)">下一页</button> <button onclick="document.getElementById('viewer').style.display='none'">关闭预览</button></span></div><div id="wrap"><div id="pages"></div><div id="wm"></div></div></div>
+<div id="viewer"><div id="bar"><span id="vname"></span><span><button onclick="turn(-1)">上一页</button> <span id="pageno"></span> <button onclick="turn(1)">下一页</button> <button id="dlbtn">Download</button> <button onclick="document.getElementById('viewer').style.display='none'">关闭预览</button></span></div><div id="wrap"><div id="pages"></div><div id="wm"></div></div></div>
 <script>
 let KEY=null,FILES=[];
 const hex=s=>new Uint8Array(s.match(/../g).map(h=>parseInt(h,16)));
@@ -15,11 +15,11 @@ async function enter(){const pw=document.getElementById('pw').value;
  const m=await (await fetch('manifest.enc')).arrayBuffer();
  FILES=JSON.parse(new TextDecoder().decode(await dec(m)));
  document.getElementById('gate').style.display='none';const ul=document.getElementById('list');ul.style.display='';
- FILES.forEach((f,i)=>{const li=document.createElement('li');li.innerHTML='<button class="file" onclick="openF('+i+')">'+f.name+'</button> <span>'+Math.round(f.size/1024)+' KB</span>';ul.appendChild(li)});
+ FILES.forEach((f,i)=>{const li=document.createElement('li');li.innerHTML='<button class="file" onclick="openF('+i+')">'+f.name+'</button> <span>'+Math.round(f.size/1024)+' KB</span> <button onclick="dlF('+i+')">Download</button>';ul.appendChild(li)});
  }catch(e){document.getElementById('err').textContent='密码不对'}}
-async function openF(i){const f=FILES[i];const buf=await (await fetch(f.url)).arrayBuffer();const plain=await dec(buf);
- if(!f.name.toLowerCase().endsWith('.pdf')){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([plain]));a.download=f.name;a.click();return}
- document.getElementById('vname').textContent=f.name;document.getElementById('viewer').style.display='flex';
+async function dlF(i){const f=FILES[i];const buf=await (await fetch(f.dl)).arrayBuffer();const plain=await dec(buf);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([plain]));a.download=f.name;a.click()}
+async function openF(i){const f=FILES[i];if(!f.pv){dlF(i);return}const buf=await (await fetch(f.pv)).arrayBuffer();const plain=await dec(buf);
+ document.getElementById('vname').textContent=f.name;document.getElementById('dlbtn').onclick=()=>dlF(i);document.getElementById('viewer').style.display='flex';
  const wm=document.getElementById('wm');wm.innerHTML='';for(let k=0;k<40;k++){const e=document.createElement('i');e.textContent='hoshino';wm.appendChild(e)}
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
  window.PDF=await pdfjsLib.getDocument({data:plain}).promise;window.PG=1;await showPage()}
