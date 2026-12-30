@@ -4,7 +4,7 @@
 <body oncontextmenu="return false"><h1>我的资料库</h1>
 <div id="gate"><p>输入密码查看资料</p><input id="pw" type="password" inputmode="numeric"><button class="go" onclick="enter()">进入</button><p id="err" style="color:red"></p></div>
 <ul id="list" style="display:none"></ul>
-<div id="viewer"><div id="bar"><span id="vname"></span><button onclick="document.getElementById('viewer').style.display='none'">关闭预览</button></div><div id="wrap"><div id="pages"></div><div id="wm"></div></div></div>
+<div id="viewer"><div id="bar"><span id="vname"></span><span><button onclick="turn(-1)">上一页</button> <span id="pageno"></span> <button onclick="turn(1)">下一页</button> <button onclick="document.getElementById('viewer').style.display='none'">关闭预览</button></span></div><div id="wrap"><div id="pages"></div><div id="wm"></div></div></div>
 <script>
 let KEY=null,FILES=[];
 const hex=s=>new Uint8Array(s.match(/../g).map(h=>parseInt(h,16)));
@@ -22,7 +22,12 @@ async function openF(i){const f=FILES[i];const buf=await (await fetch(f.url)).ar
  document.getElementById('vname').textContent=f.name;document.getElementById('viewer').style.display='flex';
  const wm=document.getElementById('wm');wm.innerHTML='';for(let k=0;k<40;k++){const e=document.createElement('i');e.textContent='hoshino';wm.appendChild(e)}
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
- const pdf=await pdfjsLib.getDocument({data:plain}).promise;const box=document.getElementById('pages');box.innerHTML='';
- for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const vp=page.getViewport({scale:1.6});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.maxWidth='100%';box.appendChild(c);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
+ window.PDF=await pdfjsLib.getDocument({data:plain}).promise;window.PG=1;await showPage()}
+async function showPage(){const pdf=window.PDF,box=document.getElementById('pages');box.innerHTML='';box.scrollTop=0;
+ document.getElementById('pageno').textContent=window.PG+' / '+pdf.numPages;
+ const page=await pdf.getPage(window.PG);const w=box.clientWidth||800;const vp0=page.getViewport({scale:1});const vp=page.getViewport({scale:Math.min(2,w/vp0.width)});
+ const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.maxWidth='100%';box.appendChild(c);
+ await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+async function turn(d){const n=window.PG+d;if(n<1||n>window.PDF.numPages)return;window.PG=n;await showPage()}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&'sp'.includes(e.key.toLowerCase()))e.preventDefault()});
 </script></body></html>
