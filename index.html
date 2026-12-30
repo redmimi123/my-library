@@ -22,7 +22,7 @@ function unlock(){document.getElementById('gate').style.display='none';document.
 function preview(f){if(!f.name.toLowerCase().endsWith('.pdf')){alert('这个格式只能预览 PDF，Word/PPT 请看同名 PDF 版');return}
 document.getElementById('vname').textContent=f.name;
 document.getElementById('frame').src=f.url+'#toolbar=0&navpanes=0';
-const wm=document.getElementById('wm');wm.innerHTML='';for(let i=0;i<24;i++){const e=document.createElement('i');e.textContent='我的资料库 · 禁止外传';wm.appendChild(e)}
+const wm=document.getElementById('wm');wm.innerHTML='';for(let i=0;i<24;i++){const e=document.createElement('i');e.textContent='hoshino';wm.appendChild(e)}
 document.getElementById('viewer').style.display='flex'}
 function closeV(){document.getElementById('viewer').style.display='none';document.getElementById('frame').src=''}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['s','p','u'].includes(e.key.toLowerCase()))e.preventDefault()});
