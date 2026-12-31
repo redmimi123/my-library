@@ -3,7 +3,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script></head>
 <body oncontextmenu="return false"><h1>我的资料库</h1>
 <div id="gate"><p>输入密码查看资料</p><input id="pw" type="password" inputmode="numeric"><button class="go" onclick="enter()">进入</button><p id="err" style="color:red"></p></div>
-<ul id="list" style="display:none"></ul>
+<div id="list" style="display:none"></div>
 <div id="viewer"><div id="bar"><span id="vname"></span><span><button onclick="turn(-1)">上一页</button> <span id="pageno"></span> <button onclick="turn(1)">下一页</button> <button id="dlbtn">Download</button> <button onclick="document.getElementById('viewer').style.display='none'">关闭预览</button></span></div><div id="wrap"><div id="pages"></div><div id="wm"></div></div></div>
 <script>
 let KEY=null,FILES=[];
@@ -15,7 +15,11 @@ async function enter(){const pw=document.getElementById('pw').value;
  const m=await (await fetch('manifest.enc')).arrayBuffer();
  FILES=JSON.parse(new TextDecoder().decode(await dec(m)));
  document.getElementById('gate').style.display='none';const ul=document.getElementById('list');ul.style.display='';
- FILES.forEach((f,i)=>{const li=document.createElement('li');li.innerHTML='<button class="file" onclick="openF('+i+')">'+f.name+'</button> <span>'+Math.round(f.size/1024)+' KB</span> <button onclick="dlF('+i+')">Download</button>';ul.appendChild(li)});
+ let cur=null,box=null;
+ FILES.forEach((f,i)=>{if(f.cat!==cur){cur=f.cat;const d=document.createElement('details');d.open=true;d.style.margin='14px 0';
+  const sm=document.createElement('summary');sm.textContent=cur;sm.style.cssText='font-size:19px;font-weight:bold;cursor:pointer;padding:8px;background:#eef2ff;border-radius:8px';
+  d.appendChild(sm);box=document.createElement('ul');d.appendChild(box);ul.appendChild(d)}
+  const li=document.createElement('li');li.innerHTML='<button class="file" onclick="openF('+i+')">'+f.name+'</button> <span>'+Math.round(f.size/1024)+' KB</span> <button onclick="dlF('+i+')">Download</button>';box.appendChild(li)});
  }catch(e){document.getElementById('err').textContent='密码不对'}}
 async function dlF(i){const f=FILES[i];const buf=await (await fetch(f.dl)).arrayBuffer();const plain=await dec(buf);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([plain]));a.download=f.name;a.click()}
 async function openF(i){const f=FILES[i];if(!f.pv){dlF(i);return}const buf=await (await fetch(f.pv)).arrayBuffer();const plain=await dec(buf);
